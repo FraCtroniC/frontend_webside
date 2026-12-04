@@ -716,6 +716,7 @@ export default function Admissions() {
   const [submission, setSubmission] = useState(null)
   const [isPreregistrationOpen, setIsPreregistrationOpen] = useState(false)
   const [enrollmentOpen, setEnrollmentOpen] = useState(false)
+  const [openPeriods, setOpenPeriods] = useState([])
   const [enrollmentLoading, setEnrollmentLoading] = useState(true)
   const [catalogs, setCatalogs] = useState({
     states: [],
@@ -729,10 +730,48 @@ export default function Admissions() {
   const [documentUploading, setDocumentUploading] = useState(false)
 
   useEffect(() => {
-    fetchFromApi('/periods/active')
-      .then((period) => setEnrollmentOpen(period?.enrollment_status === 'Abierta'))
-      .catch(() => setEnrollmentOpen(false))
-      .finally(() => setEnrollmentLoading(false))
+    let cancelled = false
+
+    async function loadOpenPeriods() {
+      try {
+        const periods = await fetchFromApi('/periods')
+        const list = Array.isArray(periods) ? periods : []
+        const activeOpen = list.filter(
+          (p) =>
+            String(p?.period_status || '').trim().toLowerCase() === 'activo' &&
+            String(p?.enrollment_status || '').trim().toLowerCase() === 'abierta'
+        )
+        if (!cancelled) {
+          setOpenPeriods(activeOpen)
+          setEnrollmentOpen(activeOpen.length > 0)
+        }
+      } catch {
+        try {
+          const period = await fetchFromApi('/periods/active')
+          const isOpen =
+            String(period?.period_status || '').trim().toLowerCase() === 'activo' &&
+            String(period?.enrollment_status || '').trim().toLowerCase() === 'abierta'
+          if (!cancelled) {
+            setOpenPeriods(isOpen && period ? [period] : [])
+            setEnrollmentOpen(isOpen)
+          }
+        } catch {
+          if (!cancelled) {
+            setOpenPeriods([])
+            setEnrollmentOpen(false)
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setEnrollmentLoading(false)
+        }
+      }
+    }
+
+    loadOpenPeriods()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   useEffect(() => {
@@ -1117,6 +1156,14 @@ export default function Admissions() {
                     Completa este formulario con informacion exacta. Cada campo esta validado
                     para reducir errores comunes en el proceso de admision.
                   </p>
+                  {openPeriods.length > 0 ? (
+                    <p style={{ marginTop: '0.5rem', fontWeight: 600 }}>
+                      Per&iacute;odo activo con inscripciones abiertas:{' '}
+                      {openPeriods
+                        .map((p) => `${p.name_period} (${p.period_type || 'Semestral'})`)
+                        .join(' · ')}
+                    </p>
+                  ) : null}
                 </div>
 
                 <button
@@ -1340,7 +1387,22 @@ export default function Admissions() {
                       value={formData.careerId}
                       onChange={handleInputChange}
                       error={errors.careerId}
-                      options={catalogs.careers.map((item) => ({ value: String(item.id_career), label: item.name_career }))}
+                      options={catalogs.careers
+                        .filter((item) => {
+                          if (item.is_active === false) return false
+                          if (openPeriods.length === 0) return true
+                          const openRegimes = openPeriods.map((p) =>
+                            String(p.period_type || 'Semestral').trim().toLowerCase()
+                          )
+                          const careerRegime = String(item.academic_regime || 'Semestral')
+                            .trim()
+                            .toLowerCase()
+                          return openRegimes.includes(careerRegime)
+                        })
+                        .map((item) => ({
+                          value: String(item.id_career),
+                          label: `${item.name_career} (${item.academic_regime || 'Semestral'})`,
+                        }))}
                       placeholder="Selecciona la carrera"
                       required
                     />
