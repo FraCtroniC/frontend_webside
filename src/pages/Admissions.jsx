@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AppLink from '../components/ui/AppLink'
 import ReadMoreList from '../components/ui/ReadMoreList'
 import { useSiteData } from '../hooks/useSiteData'
@@ -25,17 +25,6 @@ const admissionOptions = [
   { value: 'directo', label: 'Ingreso directo / nuevo ingreso' },
   { value: 'equivalencia', label: 'Equivalencia o traslado' },
   { value: 'convenio', label: 'Convenio institucional' },
-]
-
-const careerAreaOptions = [
-  { value: 'administracion', label: 'Administracion y gestion' },
-  { value: 'agroalimentacion', label: 'Agroalimentacion' },
-  { value: 'educacion', label: 'Educacion' },
-  { value: 'ingenieria', label: 'Ingenierias' },
-  { value: 'salud', label: 'Ciencias de la salud' },
-  { value: 'sociales', label: 'Ciencias sociales y juridicas' },
-  { value: 'tecnologia', label: 'Tecnologia e informatica' },
-  { value: 'turismo', label: 'Turismo y hoteleria' },
 ]
 
 const highSchoolTypeOptions = [
@@ -103,14 +92,10 @@ function createInitialFormState() {
     parish: '',
     address: '',
     admissionModality: '',
-    careerArea: '',
     careerId: '',
-    semesterId: '',
-    pnfProgram: '',
     highSchoolName: '',
     highSchoolType: '',
     graduationYear: '',
-    observations: '',
     agreeAccuracy: false,
     agreeDataUse: false,
   }
@@ -198,14 +183,10 @@ function focusFirstInvalidField(errors) {
     'parish',
     'address',
     'admissionModality',
-    'careerArea',
     'careerId',
-    'semesterId',
-    'pnfProgram',
     'highSchoolName',
     'highSchoolType',
     'graduationYear',
-    'observations',
     ...documentFields.map((field) => field.key),
     'agreeAccuracy',
     'agreeDataUse',
@@ -258,7 +239,6 @@ function validateForm(formData, fileData) {
   const trimmedAddress = formData.address.trim()
   const trimmedMunicipality = formData.municipality.trim()
   const trimmedParish = formData.parish.trim()
-  const trimmedProgram = formData.pnfProgram.trim()
   const trimmedSchool = formData.highSchoolName.trim()
   const graduationYear = Number(formData.graduationYear)
 
@@ -343,12 +323,8 @@ function validateForm(formData, fileData) {
     errors.admissionModality = 'Selecciona la modalidad de ingreso.'
   }
 
-  if (!formData.careerArea) {
-    errors.careerArea = 'Selecciona el area academica de interes.'
-  }
-
-  if (trimmedProgram.length < 4) {
-    errors.pnfProgram = 'Especifica el PNF o carrera de interes.'
+  if (!formData.careerId) {
+    errors.careerId = 'Selecciona la carrera de interes.'
   }
 
   if (trimmedSchool.length < 4) {
@@ -361,10 +337,6 @@ function validateForm(formData, fileData) {
 
   if (!Number.isInteger(graduationYear) || graduationYear < 1990 || graduationYear > currentYear) {
     errors.graduationYear = `Indica un ano entre 1990 y ${currentYear}.`
-  }
-
-  if (formData.observations.trim().length > 500) {
-    errors.observations = 'Las observaciones no pueden superar 500 caracteres.'
   }
 
   if (!formData.agreeAccuracy) {
@@ -728,6 +700,7 @@ export default function Admissions() {
   const [catalogError, setCatalogError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [documentUploading, setDocumentUploading] = useState(false)
+  const submitLockRef = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -928,6 +901,7 @@ export default function Admissions() {
   }
 
   const handleReset = () => {
+    if (submitLockRef.current || isSubmitting || documentUploading) return
     setFormData(createInitialFormState())
     setFileData(createInitialFileState())
     setErrors({})
@@ -942,6 +916,10 @@ export default function Admissions() {
   const handleSubmit = async (event) => {
     event.preventDefault()
 
+    if (submitLockRef.current || isSubmitting || documentUploading || submission) {
+      return
+    }
+
     const nextErrors = validateForm(formData, fileData)
 
     setErrors(nextErrors)
@@ -952,6 +930,9 @@ export default function Admissions() {
       setSubmission(null)
       return
     }
+
+    submitLockRef.current = true
+    setIsSubmitting(true)
 
     const aspirantName = [
       formData.firstName,
@@ -964,9 +945,7 @@ export default function Admissions() {
       .join(' ')
 
     const selectedModality = admissionOptions.find((item) => item.value === formData.admissionModality)?.label ?? 'No definido'
-    const selectedArea = careerAreaOptions.find((item) => item.value === formData.careerArea)?.label ?? 'No definido'
     const selectedCareer = catalogs.careers.find((item) => String(item.id_career) === formData.careerId)
-    const selectedSemester = catalogs.semesters.find((item) => String(item.id_semester) === formData.semesterId)
     const selectedState = catalogs.states.find((item) => String(item.id_state) === formData.state)
     const selectedMunicipality = catalogs.municipalities.find((item) => String(item.id_municipality) === formData.municipality)
     const selectedParish = catalogs.parishes.find((item) => String(item.id_parish) === formData.parish)
@@ -974,14 +953,6 @@ export default function Admissions() {
     const uploadedDocuments = documentFields
       .filter((field) => fileData[field.key].length > 0)
       .map((field) => `${field.label}: ${fileData[field.key].length} archivo(s)`)
-
-    const observations = [
-      formData.observations.trim(),
-      formData.pnfProgram.trim() ? `PNF solicitado: ${formData.pnfProgram.trim()}` : '',
-      uploadedDocuments.length > 0 ? `Documentos cargados: ${uploadedDocuments.join(', ')}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n')
 
     const payload = {
       first_name: formData.firstName.trim(),
@@ -999,19 +970,15 @@ export default function Admissions() {
       id_parish: Number(formData.parish),
       full_address: formData.address.trim(),
       entry_mode: selectedModality,
-      academic_area: selectedArea,
       id_career: Number(formData.careerId),
-      id_semester: formData.semesterId ? Number(formData.semesterId) : undefined,
+      id_semester: 1,
       inst_procedencia: formData.highSchoolName.trim(),
       inst_type: selectedHighSchoolType,
       grad_year: Number(formData.graduationYear),
-      observations,
       status_pre: 'Pendiente',
       confirmo_info: formData.agreeAccuracy,
       autorizo_datos: formData.agreeDataUse,
     }
-
-    setIsSubmitting(true)
 
     try {
       const savedPreRegistration = await requestJson('/pre-registrations', {
@@ -1075,13 +1042,12 @@ export default function Admissions() {
         aspirantName,
         documentId: `${formData.idType}-${formData.idNumber.trim()}`,
         modality: selectedModality,
-        area: selectedArea,
-        career: selectedCareer?.name_career ?? 'No definido',
-        semester: selectedSemester?.number_semester ?? 'No definido',
+        career: selectedCareer
+          ? `${selectedCareer.name_career} (${selectedCareer.academic_regime || 'Semestral'})`
+          : 'No definido',
         state: selectedState?.name_state ?? 'No definido',
         municipality: selectedMunicipality?.name_municipality ?? 'No definido',
         parish: selectedParish?.name_parish ?? 'No definido',
-        program: formData.pnfProgram.trim(),
         school: formData.highSchoolName.trim(),
         createdAt: savedPreRegistration?.created_at
           ? new Date(savedPreRegistration.created_at).toLocaleString('es-VE', {
@@ -1101,6 +1067,7 @@ export default function Admissions() {
       })
       setSubmission(null)
     } finally {
+      submitLockRef.current = false
       setIsSubmitting(false)
       setDocumentUploading(false)
     }
@@ -1372,16 +1339,6 @@ export default function Admissions() {
                       helpText="La modalidad define documentos adicionales y el flujo de revision."
                     />
                     <SelectField
-                      label="Area academica de interes"
-                      name="careerArea"
-                      value={formData.careerArea}
-                      onChange={handleInputChange}
-                      error={errors.careerArea}
-                      options={careerAreaOptions}
-                      placeholder="Selecciona el area"
-                      required
-                    />
-                    <SelectField
                       label="Carrera"
                       name="careerId"
                       value={formData.careerId}
@@ -1405,25 +1362,6 @@ export default function Admissions() {
                         }))}
                       placeholder="Selecciona la carrera"
                       required
-                    />
-                    <SelectField
-                      label="Semestre de interes"
-                      name="semesterId"
-                      value={formData.semesterId}
-                      onChange={handleInputChange}
-                      error={errors.semesterId}
-                      options={catalogs.semesters.map((item) => ({ value: String(item.id_semester), label: String(item.number_semester) }))}
-                      placeholder="Selecciona el semestre"
-                    />
-                    <TextField
-                      label="Programa o PNF solicitado"
-                      name="pnfProgram"
-                      value={formData.pnfProgram}
-                      onChange={handleInputChange}
-                      error={errors.pnfProgram}
-                      required
-                      placeholder="Ej. Informatica, Enfermeria, Administracion"
-                      maxLength={80}
                     />
                     <TextField
                       label="Institucion de procedencia"
@@ -1455,16 +1393,6 @@ export default function Admissions() {
                       inputMode="numeric"
                       placeholder={`${currentYear}`}
                       maxLength={4}
-                    />
-                    <TextareaField
-                      label="Observaciones"
-                      name="observations"
-                      value={formData.observations}
-                      onChange={handleInputChange}
-                      error={errors.observations}
-                      helpText="Aporta informacion relevante: beca, discapacidad, traslado, equivalencia u otra situacion."
-                      placeholder="Escribe aqui cualquier observacion adicional..."
-                      maxLength={500}
                     />
                   </div>
                 </section>
@@ -1516,11 +1444,25 @@ export default function Admissions() {
                 </section>
 
                 <div className="form-actions">
-                  <button className="btn btn-primary" type="submit" disabled={isSubmitting || documentUploading}>
-                    {documentUploading ? 'Subiendo documentos...' : isSubmitting ? 'Guardando preregistro...' : 'Guardar preregistro'}
+                  <button
+                    className="btn btn-primary"
+                    type="submit"
+                    disabled={isSubmitting || documentUploading || Boolean(submission)}
+                  >
+                    {documentUploading
+                      ? 'Subiendo documentos...'
+                      : isSubmitting
+                        ? 'Guardando preregistro...'
+                        : submission
+                          ? 'Preregistro guardado'
+                          : 'Guardar preregistro'}
                   </button>
-                  <button className="btn btn-secondary" type="reset">
-                    Limpiar formulario
+                  <button
+                    className="btn btn-secondary"
+                    type="reset"
+                    disabled={isSubmitting || documentUploading}
+                  >
+                    {submission ? 'Nuevo preregistro' : 'Limpiar formulario'}
                   </button>
                 </div>
 
@@ -1545,16 +1487,8 @@ export default function Admissions() {
                         <dd>{submission.modality}</dd>
                       </div>
                       <div>
-                        <dt>Area academica</dt>
-                        <dd>{submission.area}</dd>
-                      </div>
-                      <div>
                         <dt>Carrera</dt>
                         <dd>{submission.career}</dd>
-                      </div>
-                      <div>
-                        <dt>Semestre</dt>
-                        <dd>{submission.semester}</dd>
                       </div>
                       <div>
                         <dt>Estado</dt>
@@ -1567,10 +1501,6 @@ export default function Admissions() {
                       <div>
                         <dt>Parroquia</dt>
                         <dd>{submission.parish}</dd>
-                      </div>
-                      <div>
-                        <dt>PNF o programa</dt>
-                        <dd>{submission.program}</dd>
                       </div>
                       <div>
                         <dt>Institucion de procedencia</dt>
