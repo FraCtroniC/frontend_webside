@@ -20,7 +20,7 @@ export default function Home() {
     return (
       <section className="section">
         <div className="container">
-          <h1>No fue posible cargar la pagina principal</h1>
+          <h1>No fue posible cargar la página principal</h1>
           <p>{error || 'Intenta nuevamente en unos minutos.'}</p>
         </div>
       </section>
@@ -31,13 +31,16 @@ export default function Home() {
     <>
       <HeroSection hero={content.hero} />
 
-      <section className="section">
+      <section className="section section--white">
         <div className="container">
           <div className="section-title">
-            <h2>Informacion institucional destacada</h2>
+            <div>
+              <span className="eyebrow">Ejes Universitarios</span>
+              <h2>Información institucional destacada</h2>
+            </div>
             <p>
-              Informacion institucional, noticias y enlaces clave para la comunidad
-              universitaria.
+              Programas de formación, admisiones y servicios pensados para acompañar a toda
+              la comunidad estudiantil y académica.
             </p>
           </div>
 
@@ -45,6 +48,8 @@ export default function Home() {
             {content.highlights.map((item) => (
               <InfoCard
                 key={item.title}
+                tag={item.tag}
+                icon={item.icon}
                 title={item.title}
                 description={item.description}
                 href={item.href}
@@ -55,17 +60,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section section--muted">
         <div className="container stack">
           <div className="section-title">
-            <h2>Noticias UPTNTMS</h2>
-            <p>Actualizaciones, avisos y referencias institucionales vigentes.</p>
+            <div>
+              <span className="eyebrow">Actualidad</span>
+              <h2>Noticias y avisos UPTNTMS</h2>
+            </div>
+            <p>Actualizaciones oficiales, publicaciones y procesos vigentes de nuestra universidad.</p>
           </div>
 
           <div className="cards-grid">
             {content.news.map((item) => (
               <InfoCard
                 key={item.title}
+                tag={item.tag}
                 title={item.title}
                 description={item.body}
                 href={item.href}
@@ -73,17 +82,23 @@ export default function Home() {
               />
             ))}
           </div>
+        </div>
+      </section>
 
+      <section className="section section--white section--cta">
+        <div className="container">
           <div className="cta">
-            <div>
-              <h3>Acceso al portal academico y administrativo</h3>
+            <div className="cta-copy">
+              <span className="eyebrow eyebrow--soft">Sistema SGUMS</span>
+              <h3>Acceso al portal académico y administrativo</h3>
               <p>
-                La website publica brinda informacion institucional; las funciones
-                autenticadas permanecen en el portal interno SGUMS.
+                Estudiantes, docentes y personal administrativo pueden gestionar inscripciones,
+                horarios, calificaciones y constancias desde el portal interno SGUMS.
               </p>
             </div>
-            <AppLink href="/login" className="btn btn-primary">
-              Ir al login interno
+            <AppLink href="/login" className="btn btn-primary cta-btn">
+              Entrar al portal
+              <span aria-hidden="true">&rarr;</span>
             </AppLink>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import AppLink from '../components/ui/AppLink'
 import ReadMoreList from '../components/ui/ReadMoreList'
 import { useSiteData } from '../hooks/useSiteData'
 import { requestJson, fetchFromApi, apiConfig } from '../services/api'
@@ -1051,13 +1050,13 @@ export default function Admissions() {
         school: formData.highSchoolName.trim(),
         createdAt: savedPreRegistration?.created_at
           ? new Date(savedPreRegistration.created_at).toLocaleString('es-VE', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            })
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
           : new Date().toLocaleString('es-VE', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            }),
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          }),
         uploadedDocuments,
       })
     } catch (error) {
@@ -1099,10 +1098,9 @@ export default function Admissions() {
               <h3>Requisitos de nuevo ingreso</h3>
               <ReadMoreList items={requirements} initialVisible={4}>
                 <p>
-                  Para documentos oficiales, consulta la publicacion institucional y los
+                  Para documentos oficiales, consulta la publicación institucional y los
                   avisos vigentes.
                 </p>
-                <AppLink href="/admissions">Revisar avisos oficiales</AppLink>
               </ReadMoreList>
             </article>
           </div>
@@ -1144,396 +1142,396 @@ export default function Admissions() {
                 </button>
               </div>
 
-            {isPreregistrationOpen ? (
-              <form id="preregistration-panel" className="card form-shell fade-in" onSubmit={handleSubmit} onReset={handleReset} noValidate>
-                {status ? <div className={`status-banner status-banner--${status.type}`}>{status.message}</div> : null}
-                {catalogError ? <div className="status-banner status-banner--error">{catalogError}</div> : null}
+              {isPreregistrationOpen ? (
+                <form id="preregistration-panel" className="card form-shell fade-in" onSubmit={handleSubmit} onReset={handleReset} noValidate>
+                  {status ? <div className={`status-banner status-banner--${status.type}`}>{status.message}</div> : null}
+                  {catalogError ? <div className="status-banner status-banner--error">{catalogError}</div> : null}
 
-                <section className="form-section">
-                  <h3>Datos personales</h3>
-                  <div className="form-grid">
-                    <TextField
-                      label="Primer nombre"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      error={errors.firstName}
-                      required
-                      autoComplete="given-name"
-                      placeholder="Ej. Maria (2–30 letras)"
-                      maxLength={30}
-                    />
-                    <TextField
-                      label="Segundo nombre"
-                      name="middleName"
-                      value={formData.middleName}
-                      onChange={handleInputChange}
-                      error={errors.middleName}
-                      autoComplete="additional-name"
-                      placeholder="Opcional (máx 30 letras)"
-                      maxLength={30}
-                    />
-                    <TextField
-                      label="Primer apellido"
-                      name="firstSurname"
-                      value={formData.firstSurname}
-                      onChange={handleInputChange}
-                      error={errors.firstSurname}
-                      required
-                      autoComplete="family-name"
-                      placeholder="Ej. Perez (2–30 letras)"
-                      maxLength={30}
-                    />
-                    <TextField
-                      label="Segundo apellido"
-                      name="secondSurname"
-                      value={formData.secondSurname}
-                      onChange={handleInputChange}
-                      error={errors.secondSurname}
-                      autoComplete="family-name"
-                      placeholder="Opcional (máx 30 letras)"
-                      maxLength={30}
-                    />
-                    <SelectField
-                      label="Nacionalidad"
-                      name="nationality"
-                      value={formData.nationality}
-                      onChange={handleInputChange}
-                      error={errors.nationality}
-                      options={nationalityOptions.map((value) => ({ value, label: value }))}
-                      placeholder="Selecciona la nacionalidad"
-                      required
-                    />
-                    <div className="field field--split">
-                      <label className="field" htmlFor={getFieldId('idType')}>
-                        <span className="field-label">
-                          Tipo de documento
-                          <span className="field-required" aria-hidden="true">*</span>
-                        </span>
-                        <select
-                          id={getFieldId('idType')}
-                          name="idType"
-                          value={formData.idType}
-                          onChange={handleInputChange}
-                          aria-invalid={Boolean(errors.idType)}
-                        >
-                          <option value="V">V</option>
-                          <option value="E">E</option>
-                          <option value="P">P</option>
-                        </select>
-                        {errors.idType ? (
-                          <small className="field-error" role="alert">
-                            {errors.idType}
-                          </small>
-                        ) : null}
-                      </label>
+                  <section className="form-section">
+                    <h3>Datos personales</h3>
+                    <div className="form-grid">
                       <TextField
-                        label="Numero de documento"
-                        name="idNumber"
-                        value={formData.idNumber}
+                        label="Primer nombre"
+                        name="firstName"
+                        value={formData.firstName}
                         onChange={handleInputChange}
-                        error={errors.idNumber}
+                        error={errors.firstName}
+                        required
+                        autoComplete="given-name"
+                        placeholder="Ej. Maria (2–30 letras)"
+                        maxLength={30}
+                      />
+                      <TextField
+                        label="Segundo nombre"
+                        name="middleName"
+                        value={formData.middleName}
+                        onChange={handleInputChange}
+                        error={errors.middleName}
+                        autoComplete="additional-name"
+                        placeholder="Opcional (máx 30 letras)"
+                        maxLength={30}
+                      />
+                      <TextField
+                        label="Primer apellido"
+                        name="firstSurname"
+                        value={formData.firstSurname}
+                        onChange={handleInputChange}
+                        error={errors.firstSurname}
+                        required
+                        autoComplete="family-name"
+                        placeholder="Ej. Perez (2–30 letras)"
+                        maxLength={30}
+                      />
+                      <TextField
+                        label="Segundo apellido"
+                        name="secondSurname"
+                        value={formData.secondSurname}
+                        onChange={handleInputChange}
+                        error={errors.secondSurname}
+                        autoComplete="family-name"
+                        placeholder="Opcional (máx 30 letras)"
+                        maxLength={30}
+                      />
+                      <SelectField
+                        label="Nacionalidad"
+                        name="nationality"
+                        value={formData.nationality}
+                        onChange={handleInputChange}
+                        error={errors.nationality}
+                        options={nationalityOptions.map((value) => ({ value, label: value }))}
+                        placeholder="Selecciona la nacionalidad"
+                        required
+                      />
+                      <div className="field field--split">
+                        <label className="field" htmlFor={getFieldId('idType')}>
+                          <span className="field-label">
+                            Tipo de documento
+                            <span className="field-required" aria-hidden="true">*</span>
+                          </span>
+                          <select
+                            id={getFieldId('idType')}
+                            name="idType"
+                            value={formData.idType}
+                            onChange={handleInputChange}
+                            aria-invalid={Boolean(errors.idType)}
+                          >
+                            <option value="V">V</option>
+                            <option value="E">E</option>
+                            <option value="P">P</option>
+                          </select>
+                          {errors.idType ? (
+                            <small className="field-error" role="alert">
+                              {errors.idType}
+                            </small>
+                          ) : null}
+                        </label>
+                        <TextField
+                          label="Numero de documento"
+                          name="idNumber"
+                          value={formData.idNumber}
+                          onChange={handleInputChange}
+                          error={errors.idNumber}
+                          required
+                          inputMode="numeric"
+                          placeholder="Solo digitos"
+                          maxLength={10}
+                        />
+                      </div>
+                      <TextField
+                        label="Fecha de nacimiento"
+                        name="birthDate"
+                        value={formData.birthDate}
+                        onChange={handleInputChange}
+                        error={errors.birthDate}
+                        required
+                        type="date"
+                        min="1920-01-01"
+                        max={getMaxBirthDateForAge(minApplicantAge)}
+                      />
+                      <TextField
+                        label="Correo electronico"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        error={errors.email}
+                        required
+                        type="email"
+                        autoComplete="email"
+                        placeholder="nombre@correo.com"
+                        maxLength={100}
+                      />
+                      <TextField
+                        label="Telefono principal"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        error={errors.phone}
                         required
                         inputMode="numeric"
-                        placeholder="Solo digitos"
-                        maxLength={10}
+                        autoComplete="tel"
+                        placeholder="0412xxxxxxx"
+                        maxLength={11}
                       />
                     </div>
-                    <TextField
-                      label="Fecha de nacimiento"
-                      name="birthDate"
-                      value={formData.birthDate}
-                      onChange={handleInputChange}
-                      error={errors.birthDate}
-                      required
-                      type="date"
-                      min="1920-01-01"
-                      max={getMaxBirthDateForAge(minApplicantAge)}
-                    />
-                    <TextField
-                      label="Correo electronico"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      error={errors.email}
-                      required
-                      type="email"
-                      autoComplete="email"
-                      placeholder="nombre@correo.com"
-                      maxLength={100}
-                    />
-                    <TextField
-                      label="Telefono principal"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      error={errors.phone}
-                      required
-                      inputMode="numeric"
-                      autoComplete="tel"
-                      placeholder="0412xxxxxxx"
-                      maxLength={11}
-                    />
-                  </div>
-                </section>
+                  </section>
 
-                <section className="form-section">
-                  <h3>Residencia y contacto</h3>
-                  <div className="form-grid">
-                    <SelectField
-                      label="Estado"
-                      name="state"
-                      value={formData.state}
-                      onChange={handleInputChange}
-                      error={errors.state}
-                      options={catalogs.states.map((item) => ({ value: String(item.id_state), label: item.name_state }))}
-                      placeholder="Selecciona el estado"
-                      required
-                    />
-                    <SelectField
-                      label="Municipio"
-                      name="municipality"
-                      value={formData.municipality}
-                      onChange={handleInputChange}
-                      error={errors.municipality}
-                      options={catalogs.municipalities.map((item) => ({ value: String(item.id_municipality), label: item.name_municipality }))}
-                      placeholder={formData.state ? 'Selecciona el municipio' : 'Primero selecciona el estado'}
-                      required
-                    />
-                    <SelectField
-                      label="Parroquia o sector"
-                      name="parish"
-                      value={formData.parish}
-                      onChange={handleInputChange}
-                      error={errors.parish}
-                      options={catalogs.parishes.map((item) => ({ value: String(item.id_parish), label: item.name_parish }))}
-                      placeholder={formData.municipality ? 'Selecciona la parroquia' : 'Primero selecciona el municipio'}
-                      required
-                    />
-                    <TextField
-                      label="Direccion completa"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      error={errors.address}
-                      required
-                      autoComplete="street-address"
-                      placeholder="Calle, casa, referencia, urbanizacion"
-                      maxLength={160}
-                    />
-                  </div>
-                </section>
+                  <section className="form-section">
+                    <h3>Residencia y contacto</h3>
+                    <div className="form-grid">
+                      <SelectField
+                        label="Estado"
+                        name="state"
+                        value={formData.state}
+                        onChange={handleInputChange}
+                        error={errors.state}
+                        options={catalogs.states.map((item) => ({ value: String(item.id_state), label: item.name_state }))}
+                        placeholder="Selecciona el estado"
+                        required
+                      />
+                      <SelectField
+                        label="Municipio"
+                        name="municipality"
+                        value={formData.municipality}
+                        onChange={handleInputChange}
+                        error={errors.municipality}
+                        options={catalogs.municipalities.map((item) => ({ value: String(item.id_municipality), label: item.name_municipality }))}
+                        placeholder={formData.state ? 'Selecciona el municipio' : 'Primero selecciona el estado'}
+                        required
+                      />
+                      <SelectField
+                        label="Parroquia o sector"
+                        name="parish"
+                        value={formData.parish}
+                        onChange={handleInputChange}
+                        error={errors.parish}
+                        options={catalogs.parishes.map((item) => ({ value: String(item.id_parish), label: item.name_parish }))}
+                        placeholder={formData.municipality ? 'Selecciona la parroquia' : 'Primero selecciona el municipio'}
+                        required
+                      />
+                      <TextField
+                        label="Direccion completa"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        error={errors.address}
+                        required
+                        autoComplete="street-address"
+                        placeholder="Calle, casa, referencia, urbanizacion"
+                        maxLength={160}
+                      />
+                    </div>
+                  </section>
 
-                <section className="form-section">
-                  <h3>Perfil academico</h3>
-                  <div className="form-grid">
-                    <SelectField
-                      label="Modalidad de ingreso"
-                      name="admissionModality"
-                      value={formData.admissionModality}
-                      onChange={handleInputChange}
-                      error={errors.admissionModality}
-                      options={admissionOptions}
-                      placeholder="Selecciona la modalidad"
-                      required
-                      helpText="La modalidad define documentos adicionales y el flujo de revision."
-                    />
-                    <SelectField
-                      label="Carrera"
-                      name="careerId"
-                      value={formData.careerId}
-                      onChange={handleInputChange}
-                      error={errors.careerId}
-                      options={catalogs.careers
-                        .filter((item) => {
-                          if (item.is_active === false) return false
-                          if (openPeriods.length === 0) return true
-                          const openRegimes = openPeriods.map((p) =>
-                            String(p.period_type || 'Semestral').trim().toLowerCase()
-                          )
-                          const careerRegime = String(item.academic_regime || 'Semestral')
-                            .trim()
-                            .toLowerCase()
-                          return openRegimes.includes(careerRegime)
-                        })
-                        .map((item) => ({
-                          value: String(item.id_career),
-                          label: `${item.name_career} (${item.academic_regime || 'Semestral'})`,
-                        }))}
-                      placeholder="Selecciona la carrera"
-                      required
-                    />
-                    <TextField
-                      label="Institucion de procedencia"
-                      name="highSchoolName"
-                      value={formData.highSchoolName}
-                      onChange={handleInputChange}
-                      error={errors.highSchoolName}
-                      required
-                      placeholder="Nombre del liceo o escuela tecnica"
-                      maxLength={100}
-                    />
-                    <SelectField
-                      label="Tipo de institucion"
-                      name="highSchoolType"
-                      value={formData.highSchoolType}
-                      onChange={handleInputChange}
-                      error={errors.highSchoolType}
-                      options={highSchoolTypeOptions}
-                      placeholder="Selecciona el tipo"
-                      required
-                    />
-                    <TextField
-                      label="Ano de egreso"
-                      name="graduationYear"
-                      value={formData.graduationYear}
-                      onChange={handleInputChange}
-                      error={errors.graduationYear}
-                      required
-                      inputMode="numeric"
-                      placeholder={`${currentYear}`}
-                      maxLength={4}
-                    />
-                  </div>
-                </section>
+                  <section className="form-section">
+                    <h3>Perfil academico</h3>
+                    <div className="form-grid">
+                      <SelectField
+                        label="Modalidad de ingreso"
+                        name="admissionModality"
+                        value={formData.admissionModality}
+                        onChange={handleInputChange}
+                        error={errors.admissionModality}
+                        options={admissionOptions}
+                        placeholder="Selecciona la modalidad"
+                        required
+                        helpText="La modalidad define documentos adicionales y el flujo de revision."
+                      />
+                      <SelectField
+                        label="Carrera"
+                        name="careerId"
+                        value={formData.careerId}
+                        onChange={handleInputChange}
+                        error={errors.careerId}
+                        options={catalogs.careers
+                          .filter((item) => {
+                            if (item.is_active === false) return false
+                            if (openPeriods.length === 0) return true
+                            const openRegimes = openPeriods.map((p) =>
+                              String(p.period_type || 'Semestral').trim().toLowerCase()
+                            )
+                            const careerRegime = String(item.academic_regime || 'Semestral')
+                              .trim()
+                              .toLowerCase()
+                            return openRegimes.includes(careerRegime)
+                          })
+                          .map((item) => ({
+                            value: String(item.id_career),
+                            label: `${item.name_career} (${item.academic_regime || 'Semestral'})`,
+                          }))}
+                        placeholder="Selecciona la carrera"
+                        required
+                      />
+                      <TextField
+                        label="Institucion de procedencia"
+                        name="highSchoolName"
+                        value={formData.highSchoolName}
+                        onChange={handleInputChange}
+                        error={errors.highSchoolName}
+                        required
+                        placeholder="Nombre del liceo o escuela tecnica"
+                        maxLength={100}
+                      />
+                      <SelectField
+                        label="Tipo de institucion"
+                        name="highSchoolType"
+                        value={formData.highSchoolType}
+                        onChange={handleInputChange}
+                        error={errors.highSchoolType}
+                        options={highSchoolTypeOptions}
+                        placeholder="Selecciona el tipo"
+                        required
+                      />
+                      <TextField
+                        label="Ano de egreso"
+                        name="graduationYear"
+                        value={formData.graduationYear}
+                        onChange={handleInputChange}
+                        error={errors.graduationYear}
+                        required
+                        inputMode="numeric"
+                        placeholder={`${currentYear}`}
+                        maxLength={4}
+                      />
+                    </div>
+                  </section>
 
-                <section className="form-section">
-                  <h3>Carga de documentos</h3>
-                  <p className="field-help">
-                    Sube imagenes legibles en formato JPG o PNG. Se aplican validaciones de peso,
-                    formato y obligatoriedad segun la modalidad.
+                  <section className="form-section">
+                    <h3>Carga de documentos</h3>
+                    <p className="field-help">
+                      Sube imagenes legibles en formato JPG o PNG. Se aplican validaciones de peso,
+                      formato y obligatoriedad segun la modalidad.
+                    </p>
+                    <div className="file-grid">
+                      {documentFields.map((field) => (
+                        <FileField
+                          key={field.key}
+                          label={field.label}
+                          name={field.key}
+                          files={fileData[field.key]}
+                          onChange={handleFileChange}
+                          error={errors[field.key]}
+                          helpText={field.helpText}
+                          required={false}
+                          multiple={field.multiple}
+                        />
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="form-section">
+                    <h3>Declaracion del aspirante</h3>
+                    <div className="stack">
+                      <CheckboxField
+                        label="Confirmo que la informacion suministrada es verdadera y verificable."
+                        name="agreeAccuracy"
+                        checked={formData.agreeAccuracy}
+                        onChange={handleInputChange}
+                        error={errors.agreeAccuracy}
+                        required
+                      />
+                      <CheckboxField
+                        label="Autorizo el uso de mis datos para fines academicos y administrativos del proceso de admision."
+                        name="agreeDataUse"
+                        checked={formData.agreeDataUse}
+                        onChange={handleInputChange}
+                        error={errors.agreeDataUse}
+                        helpText="Sin esta autorizacion no es posible avanzar con el preregistro."
+                        required
+                      />
+                    </div>
+                  </section>
+
+                  <div className="form-actions">
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      disabled={isSubmitting || documentUploading || Boolean(submission)}
+                    >
+                      {documentUploading
+                        ? 'Subiendo documentos...'
+                        : isSubmitting
+                          ? 'Guardando preregistro...'
+                          : submission
+                            ? 'Preregistro guardado'
+                            : 'Guardar preregistro'}
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      type="reset"
+                      disabled={isSubmitting || documentUploading}
+                    >
+                      {submission ? 'Nuevo preregistro' : 'Limpiar formulario'}
+                    </button>
+                  </div>
+
+                  {submission ? (
+                    <aside className="submission-summary" aria-live="polite">
+                      <h3>Resumen del preregistro guardado</h3>
+                      <dl>
+                        <div>
+                          <dt>Código de pre-registro</dt>
+                          <dd>{submission.recordId}</dd>
+                        </div>
+                        <div>
+                          <dt>Aspirante</dt>
+                          <dd>{submission.aspirantName}</dd>
+                        </div>
+                        <div>
+                          <dt>Documento</dt>
+                          <dd>{submission.documentId}</dd>
+                        </div>
+                        <div>
+                          <dt>Modalidad</dt>
+                          <dd>{submission.modality}</dd>
+                        </div>
+                        <div>
+                          <dt>Carrera</dt>
+                          <dd>{submission.career}</dd>
+                        </div>
+                        <div>
+                          <dt>Estado</dt>
+                          <dd>{submission.state}</dd>
+                        </div>
+                        <div>
+                          <dt>Municipio</dt>
+                          <dd>{submission.municipality}</dd>
+                        </div>
+                        <div>
+                          <dt>Parroquia</dt>
+                          <dd>{submission.parish}</dd>
+                        </div>
+                        <div>
+                          <dt>Institucion de procedencia</dt>
+                          <dd>{submission.school}</dd>
+                        </div>
+                        <div>
+                          <dt>Fecha de validacion</dt>
+                          <dd>{submission.createdAt}</dd>
+                        </div>
+                      </dl>
+                      <div>
+                        <strong>Documentos cargados</strong>
+                        {submission.uploadedDocuments.length > 0 ? (
+                          <ul>
+                            {submission.uploadedDocuments.map((document) => (
+                              <li key={document}>{document}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No se detectaron documentos cargados.</p>
+                        )}
+                      </div>
+                    </aside>
+                  ) : null}
+                </form>
+              ) : (
+                <div id="preregistration-panel" className="card preregistration-closed">
+                  <p>
+                    El preregistro se encuentra oculto. Presiona el boton para desplegar el
+                    formulario completo con validaciones y carga de documentos.
                   </p>
-                  <div className="file-grid">
-                    {documentFields.map((field) => (
-                      <FileField
-                        key={field.key}
-                        label={field.label}
-                        name={field.key}
-                        files={fileData[field.key]}
-                        onChange={handleFileChange}
-                        error={errors[field.key]}
-                        helpText={field.helpText}
-                        required={false}
-                        multiple={field.multiple}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <section className="form-section">
-                  <h3>Declaracion del aspirante</h3>
-                  <div className="stack">
-                    <CheckboxField
-                      label="Confirmo que la informacion suministrada es verdadera y verificable."
-                      name="agreeAccuracy"
-                      checked={formData.agreeAccuracy}
-                      onChange={handleInputChange}
-                      error={errors.agreeAccuracy}
-                      required
-                    />
-                    <CheckboxField
-                      label="Autorizo el uso de mis datos para fines academicos y administrativos del proceso de admision."
-                      name="agreeDataUse"
-                      checked={formData.agreeDataUse}
-                      onChange={handleInputChange}
-                      error={errors.agreeDataUse}
-                      helpText="Sin esta autorizacion no es posible avanzar con el preregistro."
-                      required
-                    />
-                  </div>
-                </section>
-
-                <div className="form-actions">
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    disabled={isSubmitting || documentUploading || Boolean(submission)}
-                  >
-                    {documentUploading
-                      ? 'Subiendo documentos...'
-                      : isSubmitting
-                        ? 'Guardando preregistro...'
-                        : submission
-                          ? 'Preregistro guardado'
-                          : 'Guardar preregistro'}
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    type="reset"
-                    disabled={isSubmitting || documentUploading}
-                  >
-                    {submission ? 'Nuevo preregistro' : 'Limpiar formulario'}
-                  </button>
                 </div>
-
-                {submission ? (
-                  <aside className="submission-summary" aria-live="polite">
-                    <h3>Resumen del preregistro guardado</h3>
-                    <dl>
-                      <div>
-                        <dt>Código de pre-registro</dt>
-                        <dd>{submission.recordId}</dd>
-                      </div>
-                      <div>
-                        <dt>Aspirante</dt>
-                        <dd>{submission.aspirantName}</dd>
-                      </div>
-                      <div>
-                        <dt>Documento</dt>
-                        <dd>{submission.documentId}</dd>
-                      </div>
-                      <div>
-                        <dt>Modalidad</dt>
-                        <dd>{submission.modality}</dd>
-                      </div>
-                      <div>
-                        <dt>Carrera</dt>
-                        <dd>{submission.career}</dd>
-                      </div>
-                      <div>
-                        <dt>Estado</dt>
-                        <dd>{submission.state}</dd>
-                      </div>
-                      <div>
-                        <dt>Municipio</dt>
-                        <dd>{submission.municipality}</dd>
-                      </div>
-                      <div>
-                        <dt>Parroquia</dt>
-                        <dd>{submission.parish}</dd>
-                      </div>
-                      <div>
-                        <dt>Institucion de procedencia</dt>
-                        <dd>{submission.school}</dd>
-                      </div>
-                      <div>
-                        <dt>Fecha de validacion</dt>
-                        <dd>{submission.createdAt}</dd>
-                      </div>
-                    </dl>
-                    <div>
-                      <strong>Documentos cargados</strong>
-                      {submission.uploadedDocuments.length > 0 ? (
-                        <ul>
-                          {submission.uploadedDocuments.map((document) => (
-                            <li key={document}>{document}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>No se detectaron documentos cargados.</p>
-                      )}
-                    </div>
-                  </aside>
-                ) : null}
-              </form>
-            ) : (
-              <div id="preregistration-panel" className="card preregistration-closed">
-                <p>
-                  El preregistro se encuentra oculto. Presiona el boton para desplegar el
-                  formulario completo con validaciones y carga de documentos.
-                </p>
-              </div>
-            )}
+              )}
             </section>
           ) : (
             <section className="preregistration-wrap fade-in">

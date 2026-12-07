@@ -15,19 +15,48 @@ const baseMenu = [
 export default function PublicNavbar() {
   const path = useCurrentPath()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [enrollmentOpen, setEnrollmentOpen] = useState(false)
+  const [openPeriods, setOpenPeriods] = useState([])
 
   useEffect(() => {
-    fetchFromApi('/periods/active')
-      .then((period) => setEnrollmentOpen(period?.enrollment_status === 'Abierta'))
-      .catch(() => setEnrollmentOpen(false))
+    let cancelled = false
+
+    async function checkOpenPeriods() {
+      try {
+        const periods = await fetchFromApi('/periods')
+        const list = Array.isArray(periods) ? periods : []
+        const activeOpen = list.filter(
+          (p) =>
+            String(p?.period_status || '').trim().toLowerCase() === 'activo' &&
+            String(p?.enrollment_status || '').trim().toLowerCase() === 'abierta'
+        )
+        if (!cancelled) {
+          setOpenPeriods(activeOpen)
+        }
+      } catch {
+        try {
+          const period = await fetchFromApi('/periods/active')
+          const isOpen =
+            String(period?.period_status || '').trim().toLowerCase() === 'activo' &&
+            String(period?.enrollment_status || '').trim().toLowerCase() === 'abierta'
+          if (!cancelled) {
+            setOpenPeriods(isOpen && period ? [period] : [])
+          }
+        } catch {
+          if (!cancelled) {
+            setOpenPeriods([])
+          }
+        }
+      }
+    }
+
+    checkOpenPeriods()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
+  const enrollmentOpen = openPeriods.length > 0
   const menu = enrollmentOpen ? baseMenu : baseMenu.filter((item) => item.href !== '/admissions')
-
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [path])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -46,12 +75,31 @@ export default function PublicNavbar() {
 
   return (
     <header className={`site-header${menuOpen ? ' menu-open' : ''}`}>
+      <div className="site-topbar">
+        <div className="container site-topbar-inner">
+          <span className="site-topbar-location">
+            UPTNT Manuela Sáenz · La Fría, Estado Táchira
+          </span>
+          <div className="site-topbar-right">
+            {enrollmentOpen ? (
+              <AppLink href="/admissions" className="site-topbar-pill" onClick={closeMenu}>
+                <span className="site-topbar-dot" aria-hidden="true" />
+                Inscripciones abiertas:{' '}
+                {openPeriods.map((p) => p.name_period).join(' · ')}
+              </AppLink>
+            ) : (
+              <span className="site-topbar-muted">Portal Institucional Oficial</span>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="container site-header-inner">
         <AppLink href="/" className="brand" aria-label="Ir al inicio" onClick={closeMenu}>
-          <img className="brand-mark" src={universityLogo} alt="Logo de la universidad" />
-          <span>
+          <img className="brand-mark" src={universityLogo} alt="Logo de la UPTNT Manuela Sáenz" />
+          <span className="brand-copy">
             <strong>SGUMS</strong>
-            <small>UPTNTMS - Website Publica</small>
+            <small>UPTNT Manuela Sáenz</small>
           </span>
         </AppLink>
 
@@ -70,7 +118,7 @@ export default function PublicNavbar() {
           </span>
         </button>
 
-        <nav id="site-nav" className="nav" aria-label="Navegacion principal">
+        <nav id="site-nav" className="nav" aria-label="Navegación principal">
           <div className="nav-panel-links">
             {menu.map((item, index) => (
               <AppLink
@@ -89,7 +137,7 @@ export default function PublicNavbar() {
               style={{ '--nav-index': menu.length }}
               onClick={closeMenu}
             >
-              Entrar al portal
+              Portal SGUMS
             </AppLink>
           </div>
         </nav>
