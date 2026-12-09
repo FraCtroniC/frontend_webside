@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import ReadMoreList from '../components/ui/ReadMoreList'
 import { useSiteData } from '../hooks/useSiteData'
 import { requestJson, fetchFromApi, apiConfig } from '../services/api'
 
-const fileAccept = '.jpg,.jpeg,.png'
+const fileAccept = '.jpg,.jpeg,.png,.webp'
 const maxFileSize = 6 * 1024 * 1024
 const currentYear = new Date().getFullYear()
 const minApplicantAge = 17
@@ -39,21 +40,21 @@ const documentFields = [
     label: 'Titulo de bachiller',
     required: true,
     multiple: false,
-    helpText: 'Adjunta una imagen legible (JPG/PNG).',
+    helpText: 'Adjunta una imagen legible (JPG/PNG/WEBP).',
   },
   {
     key: 'certifiedGrades',
     label: 'Notas certificadas',
     required: true,
     multiple: false,
-    helpText: 'Adjunta una imagen legible (JPG/PNG).',
+    helpText: 'Adjunta una imagen legible (JPG/PNG/WEBP).',
   },
   {
     key: 'identityCard',
     label: 'Cedula de identidad o pasaporte',
     required: true,
     multiple: false,
-    helpText: 'Copia ampliada y completamente legible (JPG/PNG).',
+    helpText: 'Copia ampliada y completamente legible (JPG/PNG/WEBP).',
   },
 ]
 
@@ -220,8 +221,10 @@ function validateFiles(fieldKey, files, formData) {
     return 'Cada archivo debe pesar menos de 6 MB.'
   }
 
-  if (files.some((file) => !['image/jpeg', 'image/png'].includes(file.type))) {
-    return 'Solo se aceptan imagenes en formato JPG o PNG.'
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+  const allowedExt = /\.(jpe?g|png|webp)$/i
+  if (files.some((file) => !(allowedTypes.includes(file.type) || (!file.type && allowedExt.test(file.name || ''))))) {
+    return 'Solo se aceptan imagenes en formato JPG, PNG o WEBP.'
   }
 
   return ''
@@ -550,15 +553,64 @@ function CheckboxField({ label, name, checked, onChange, error, helpText, requir
   )
 }
 
-function FileField({ label, name, files, onChange, error, helpText, required = false, multiple = false }) {
+function FileField({ label, name, files, onChange, onRemove, error, helpText, required = false, multiple = false }) {
   const [previews, setPreviews] = useState([])
   const [previewIndex, setPreviewIndex] = useState(null)
+  const inputRef = useRef(null)
 
   useEffect(() => {
     const urls = files.map((file) => URL.createObjectURL(file))
     setPreviews(urls)
     return () => urls.forEach((url) => URL.revokeObjectURL(url))
   }, [files])
+
+  const isPreviewOpen = previewIndex !== null && Boolean(previews[previewIndex])
+
+  useEffect(() => {
+    if (!isPreviewOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setPreviewIndex(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isPreviewOpen])
+
+  const handleRemoveFile = (indexToRemove) => {
+    const remaining = files.filter((_, idx) => idx !== indexToRemove)
+
+    if (inputRef.current) {
+      if (remaining.length === 0) {
+        inputRef.current.value = ''
+      } else if (typeof DataTransfer !== 'undefined') {
+        try {
+          const dt = new DataTransfer()
+          remaining.forEach((file) => dt.items.add(file))
+          inputRef.current.files = dt.files
+        } catch {
+          inputRef.current.value = ''
+        }
+      } else {
+        inputRef.current.value = ''
+      }
+    }
+
+    setPreviewIndex((current) => {
+      if (current === null) return null
+      if (current === indexToRemove) return null
+      return current > indexToRemove ? current - 1 : current
+    })
+
+    if (typeof onRemove === 'function') {
+      onRemove(name, indexToRemove)
+    }
+  }
 
   const describedBy = [helpText ? `${getFieldId(name)}-help` : null, error ? `${getFieldId(name)}-error` : null]
     .filter(Boolean)
@@ -572,6 +624,7 @@ function FileField({ label, name, files, onChange, error, helpText, required = f
           {required ? <span className="field-required" aria-hidden="true">*</span> : null}
         </span>
         <input
+          ref={inputRef}
           id={getFieldId(name)}
           name={name}
           type="file"
@@ -590,7 +643,19 @@ function FileField({ label, name, files, onChange, error, helpText, required = f
       {files.length > 0 ? (
         <div className="file-preview-grid" aria-label={`Archivos cargados para ${label}`}>
           {files.map((file, index) => (
-            <div className="file-preview-card" key={`${file.name}-${file.size}`}>
+            <div className="file-preview-card" key={`${file.name}-${file.size}-${index}`}>
+              <button
+                type="button"
+                className="file-preview-remove"
+                aria-label={`Quitar ${file.name}`}
+                title="Quitar imagen"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  handleRemoveFile(index)
+                }}
+              >
+                ✕
+              </button>
               <img
                 className="file-preview-img"
                 src={previews[index]}
@@ -613,67 +678,120 @@ function FileField({ label, name, files, onChange, error, helpText, required = f
         </small>
       ) : null}
 
-      {previewIndex !== null && previews[previewIndex] && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            background: 'rgba(0,0,0,0.85)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+      {isPreviewOpen &&
+        createPortal(
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Vista previa de ${files[previewIndex]?.name || 'imagen'}`}
             style={{
-              position: 'relative',
-              maxWidth: '90vw',
-              maxHeight: '90vh',
+              position: 'fixed',
+              inset: 0,
+              width: '100vw',
+              height: '100vh',
+              zIndex: 999999,
+              background: 'rgba(5, 17, 36, 0.92)',
+              backdropFilter: 'blur(6px)',
+              WebkitBackdropFilter: 'blur(6px)',
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
-              gap: '12px',
+              padding: '16px',
+              boxSizing: 'border-box',
             }}
           >
-            <button
+            <div
               style={{
-                alignSelf: 'flex-end',
-                background: 'rgba(255,255,255,0.15)',
-                border: 'none',
-                color: '#fff',
-                borderRadius: '50%',
-                width: 36,
-                height: 36,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                width: '100%',
+                maxWidth: '1200px',
+                margin: '0 auto 12px',
+                flexShrink: 0,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: '0.92rem',
+                  color: '#f8fafc',
+                  fontWeight: 600,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+                title={files[previewIndex]?.name}
+              >
+                {files[previewIndex]?.name}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'rgba(220, 38, 38, 0.9)',
+                    border: '1px solid rgba(254, 202, 202, 0.35)',
+                    color: '#ffffff',
+                    borderRadius: '999px',
+                    padding: '8px 14px',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => handleRemoveFile(previewIndex)}
+                >
+                  Quitar imagen
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cerrar vista previa"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.16)',
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                    color: '#ffffff',
+                    borderRadius: '50%',
+                    width: 40,
+                    height: 40,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    fontSize: 20,
+                    fontWeight: 700,
+                    flexShrink: 0,
+                  }}
+                  onClick={() => setPreviewIndex(null)}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
-                fontSize: 20,
-                fontWeight: 700,
-                backdropFilter: 'blur(4px)',
+                width: '100%',
               }}
-              onClick={() => setPreviewIndex(null)}
             >
-              ✕
-            </button>
-            <div style={{ fontSize: '0.85rem', color: '#e2e8f0', fontWeight: 600, textAlign: 'center' }}>
-              {files[previewIndex]?.name}
+              <img
+                src={previews[previewIndex]}
+                alt={files[previewIndex]?.name}
+                style={{
+                  maxWidth: '94vw',
+                  maxHeight: 'calc(100vh - 96px)',
+                  width: 'auto',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: '12px',
+                  boxShadow: '0 24px 64px rgba(0, 0, 0, 0.55)',
+                }}
+              />
             </div>
-            <img
-              src={previews[previewIndex]}
-              alt={files[previewIndex]?.name}
-              style={{
-                maxWidth: '100%',
-                maxHeight: '75vh',
-                objectFit: 'contain',
-                borderRadius: '12px',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
-              }}
-            />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   )
 }
@@ -896,6 +1014,29 @@ export default function Admissions() {
       [name]: Array.from(files ?? []),
     }))
 
+    setErrors((current) => {
+      if (!current[name]) return current
+      const next = { ...current }
+      delete next[name]
+      return next
+    })
+
+    setStatus(null)
+  }
+
+  const handleFileRemove = (fieldName, indexToRemove) => {
+    setFileData((current) => ({
+      ...current,
+      [fieldName]: (current[fieldName] ?? []).filter((_, idx) => idx !== indexToRemove),
+    }))
+
+    setErrors((current) => {
+      if (!current[fieldName]) return current
+      const next = { ...current }
+      delete next[fieldName]
+      return next
+    })
+
     setStatus(null)
   }
 
@@ -1087,7 +1228,7 @@ export default function Admissions() {
             <article className="card fade-in">
               <h3>Antes de iniciar el preregistro</h3>
               <ul>
-                <li>Ten a mano tus documentos escaneados en imagen JPG o PNG.</li>
+                <li>Ten a mano tus documentos escaneados en imagen JPG, PNG o WEBP.</li>
                 <li>Verifica nombres, cedula, correo y telefono antes de enviar.</li>
                 <li>Si eres asignado por OPSU, prepara tambien la constancia o planilla.</li>
                 <li>En equivalencias o traslado, adjunta soportes academicos adicionales.</li>
@@ -1398,7 +1539,7 @@ export default function Admissions() {
                   <section className="form-section">
                     <h3>Carga de documentos</h3>
                     <p className="field-help">
-                      Sube imagenes legibles en formato JPG o PNG. Se aplican validaciones de peso,
+                      Sube imagenes legibles en formato JPG, PNG o WEBP. Se aplican validaciones de peso,
                       formato y obligatoriedad segun la modalidad.
                     </p>
                     <div className="file-grid">
@@ -1409,6 +1550,7 @@ export default function Admissions() {
                           name={field.key}
                           files={fileData[field.key]}
                           onChange={handleFileChange}
+                          onRemove={handleFileRemove}
                           error={errors[field.key]}
                           helpText={field.helpText}
                           required={false}
